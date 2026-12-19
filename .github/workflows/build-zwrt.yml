@@ -65,6 +65,14 @@ jobs:
           echo "sha=${SHA}" >> "$GITHUB_OUTPUT"
           echo "tag=zwrt-${DATE}-${SHA}" >> "$GITHUB_OUTPUT"
 
+      - name: Fix ZWRT polynomial module path
+        run: |
+          hwmon_modules="zwrt/package/kernel/linux/modules/hwmon.mk"
+          sed -i \
+            '/FILES:=.*polynomial\.ko$/c\  FILES:=$(LINUX_DIR)/lib/math/polynomial.ko' \
+            "$hwmon_modules"
+          grep -F 'FILES:=$(LINUX_DIR)/lib/math/polynomial.ko' "$hwmon_modules"
+
       # 必须在 git clone 之后恢复缓存，否则非空 zwrt/ 目录会导致 git clone 失败
       - name: Restore ccache & dl cache
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.enable_ccache }}
