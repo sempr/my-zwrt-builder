@@ -73,6 +73,21 @@ jobs:
             "$hwmon_modules"
           grep -F 'FILES:=$(LINUX_DIR)/lib/math/polynomial.ko' "$hwmon_modules"
 
+      - name: Fix ZWRT sound module configuration
+        run: |
+          sound_config="zwrt/target/linux/zte/zx279133/config-7.3"
+          sound_modules="zwrt/package/kernel/linux/modules/sound.mk"
+          sed -i \
+            's/^# CONFIG_SOUND is not set$/CONFIG_SOUND=y/' \
+            "$sound_config"
+          sed -i \
+            's/^[[:space:]]*CONFIG_SND_COMPRESS_OFFLOAD$/\tCONFIG_SND_COMPRESS_OFFLOAD=m/' \
+            "$sound_modules"
+          printf '\nCONFIG_SND=m\nCONFIG_SND_COMPRESS_OFFLOAD=m\n' >> "$sound_config"
+          grep -F 'CONFIG_SOUND=y' "$sound_config"
+          grep -F 'CONFIG_SND_COMPRESS_OFFLOAD=m' "$sound_config"
+          grep -F 'CONFIG_SND_COMPRESS_OFFLOAD=m' "$sound_modules"
+
       # 必须在 git clone 之后恢复缓存，否则非空 zwrt/ 目录会导致 git clone 失败
       - name: Restore ccache & dl cache
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.enable_ccache }}
