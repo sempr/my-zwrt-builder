@@ -172,6 +172,6 @@ jobs:
           name: "ZWRT ${{ steps.zwrt.outputs.tag }}"
           preserve_order: true
           body: |
-            - Source: `fxfall/ZWRT@next` (`${{ steps.zwrt.outputs.sha }}`)
+            - Source: `fxfall/ZWRT@master` (`${{ steps.zwrt.outputs.sha }}`)
             - Config: `${{ inputs.config_file || 'configs/my.config' }}`
           files: release/*
